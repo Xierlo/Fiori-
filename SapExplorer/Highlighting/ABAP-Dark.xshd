@@ -1,0 +1,390 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="ABAP-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="String" foreground="#CE9178" />
+    <Color name="StringTemplate" foreground="#CE9178" />
+    <Color name="Keywords" foreground="#569CD6" fontWeight="bold" />
+    <Color name="ControlKeywords" foreground="#C586C0" />
+    <Color name="SqlKeywords" foreground="#4EC9B0" />
+    <Color name="SystemVariables" foreground="#4EC9B0" />
+    <Color name="Constants" foreground="#569CD6" />
+    <Color name="NumberLiteral" foreground="#B5CEA8" />
+    <Color name="Operators" foreground="#DCDCAA" />
+    <Color name="Punctuation" foreground="#D4D4D4" />
+
+    <RuleSet ignoreCase="true">
+        <!-- Line comment: * at start of line -->
+        <Span color="Comment" begin="^\*" end="$" />
+
+        <!-- Inline comment: " to end of line -->
+        <Span color="Comment" begin="&quot;" end="$" />
+
+        <!-- String literals (single quotes) -->
+        <Span color="String" begin="'" end="'" />
+
+        <!-- String literals (backticks) -->
+        <Span color="String" begin="`" end="`" />
+
+        <!-- String templates |...| (embedded expressions { } kept simple) -->
+        <Span color="StringTemplate" begin="\|" end="\|" />
+
+        <!-- ABAP Keywords: declarations & data -->
+        <Keywords color="Keywords">
+            <Word>DATA</Word>
+            <Word>CLASS-DATA</Word>
+            <Word>STATICS</Word>
+            <Word>TYPES</Word>
+            <Word>FIELD-SYMBOLS</Word>
+            <Word>CONSTANTS</Word>
+            <Word>TABLES</Word>
+            <Word>TYPE-POOLS</Word>
+            <Word>TYPE</Word>
+            <Word>LIKE</Word>
+            <Word>LIKE LINE OF</Word>
+            <Word>TYPE REF TO</Word>
+            <Word>REF TO</Word>
+            <Word>BEGIN OF</Word>
+            <Word>END OF</Word>
+            <Word>OCCURS</Word>
+            <Word>INCLUDE</Word>
+            <Word>INCLUDES</Word>
+            <Word>REPORT</Word>
+            <Word>PROGRAM</Word>
+            <Word>LOAD-OF-PROGRAM</Word>
+            <Word>INITIALIZATION</Word>
+            <Word>START-OF-SELECTION</Word>
+            <Word>END-OF-SELECTION</Word>
+            <Word>AT</Word>
+            <Word>SELECTION-SCREEN</Word>
+            <Word>PARAMETERS</Word>
+            <Word>SELECT-OPTIONS</Word>
+            <Word>TOP-OF-PAGE</Word>
+            <Word>END-OF-PAGE</Word>
+        </Keywords>
+
+        <!-- ABAP Keywords: object oriented -->
+        <Keywords color="Keywords">
+            <Word>CLASS</Word>
+            <Word>ENDCLASS</Word>
+            <Word>METHOD</Word>
+            <Word>ENDMETHOD</Word>
+            <Word>METHODS</Word>
+            <Word>CLASS-METHODS</Word>
+            <Word>INTERFACES</Word>
+            <Word>INTERFACE</Word>
+            <Word>ENDINTERFACE</Word>
+            <Word>ALIASES</Word>
+            <Word>EVENTS</Word>
+            <Word>CLASS-EVENTS</Word>
+            <Word>FOR EVENT</Word>
+            <Word>IMPLEMENTATION</Word>
+            <Word>INHERITING FROM</Word>
+            <Word>CREATE</Word>
+            <Word>CREATE PUBLIC</Word>
+            <Word>CREATE PROTECTED</Word>
+            <Word>CREATE PRIVATE</Word>
+            <Word>PUBLIC</Word>
+            <Word>PRIVATE</Word>
+            <Word>PROTECTED</Word>
+            <Word>SECTION</Word>
+            <Word>FINAL</Word>
+            <Word>ABSTRACT</Word>
+            <Word>REDEFINITION</Word>
+            <Word>SUPER</Word>
+            <Word>ME</Word>
+            <Word>NEW</Word>
+            <Word>IS INITIAL</Word>
+            <Word>IS NOT INITIAL</Word>
+            <Word>IS BOUND</Word>
+            <Word>IS ASSIGNED</Word>
+            <Word>IS INSTANCE OF</Word>
+            <Word>ASSIGN</Word>
+            <Word>UNASSIGN</Word>
+        </Keywords>
+
+        <!-- ABAP Keywords: procedures -->
+        <Keywords color="Keywords">
+            <Word>FORM</Word>
+            <Word>ENDFORM</Word>
+            <Word>PERFORM</Word>
+            <Word>FUNCTION</Word>
+            <Word>ENDFUNCTION</Word>
+            <Word>FUNCTION-POOL</Word>
+            <Word>CALL</Word>
+            <Word>CALL METHOD</Word>
+            <Word>CALL FUNCTION</Word>
+            <Word>CALL SCREEN</Word>
+            <Word>CALL TRANSACTION</Word>
+            <Word>CALL SELECTION-SCREEN</Word>
+            <Word>SUBMIT</Word>
+            <Word>LEAVE</Word>
+            <Word>LEAVE TO SCREEN</Word>
+            <Word>SET SCREEN</Word>
+            <Word>MODULE</Word>
+            <Word>ENDMODULE</Word>
+        </Keywords>
+
+        <!-- ABAP Keywords: parameter modifiers -->
+        <Keywords color="Keywords">
+            <Word>IMPORTING</Word>
+            <Word>EXPORTING</Word>
+            <Word>CHANGING</Word>
+            <Word>RETURNING</Word>
+            <Word>RECEIVING</Word>
+            <Word>EXCEPTIONS</Word>
+            <Word>RAISING</Word>
+            <Word>TABLES</Word>
+            <Word>USING</Word>
+            <Word>PREFERRED PARAMETER</Word>
+        </Keywords>
+
+        <!-- Control flow keywords (purple) -->
+        <Keywords color="ControlKeywords">
+            <Word>IF</Word>
+            <Word>ELSE</Word>
+            <Word>ELSEIF</Word>
+            <Word>ENDIF</Word>
+            <Word>CASE</Word>
+            <Word>WHEN</Word>
+            <Word>WHEN OTHERS</Word>
+            <Word>ENDCASE</Word>
+            <Word>DO</Word>
+            <Word>ENDDO</Word>
+            <Word>WHILE</Word>
+            <Word>ENDWHILE</Word>
+            <Word>LOOP</Word>
+            <Word>ENDLOOP</Word>
+            <Word>LOOP AT</Word>
+            <Word>ENDAT</Word>
+            <Word>TRY</Word>
+            <Word>CATCH</Word>
+            <Word>ENDTRY</Word>
+            <Word>CLEANUP</Word>
+            <Word>RAISE</Word>
+            <Word>RAISE EXCEPTION</Word>
+            <Word>RESUME</Word>
+            <Word>RETRY</Word>
+            <Word>CHECK</Word>
+            <Word>CONTINUE</Word>
+            <Word>EXIT</Word>
+            <Word>RETURN</Word>
+            <Word>STOP</Word>
+            <Word>REJECT</Word>
+            <Word>BACK</Word>
+        </Keywords>
+
+        <!-- OpenSQL keywords (teal) -->
+        <Keywords color="SqlKeywords">
+            <Word>SELECT</Word>
+            <Word>SELECT SINGLE</Word>
+            <Word>ENDSELECT</Word>
+            <Word>FROM</Word>
+            <Word>INTO</Word>
+            <Word>INTO TABLE</Word>
+            <Word>INTO CORRESPONDING FIELDS OF</Word>
+            <Word>INTO CORRESPONDING FIELDS OF TABLE</Word>
+            <Word>APPENDING</Word>
+            <Word>APPENDING CORRESPONDING FIELDS OF</Word>
+            <Word>UP TO</Word>
+            <Word>ROWS</Word>
+            <Word>WHERE</Word>
+            <Word>GROUP BY</Word>
+            <Word>ORDER BY</Word>
+            <Word>HAVING</Word>
+            <Word>FOR ALL ENTRIES</Word>
+            <Word>JOIN</Word>
+            <Word>INNER JOIN</Word>
+            <Word>OUTER JOIN</Word>
+            <Word>LEFT OUTER JOIN</Word>
+            <Word>RIGHT OUTER JOIN</Word>
+            <Word>ON</Word>
+            <Word>AS</Word>
+            <Word>DISTINCT</Word>
+            <Word>UNION</Word>
+            <Word>PACKAGE SIZE</Word>
+            <Word>BETWEEN</Word>
+            <Word>IN</Word>
+            <Word>LIKE</Word>
+            <Word>ESCAPE</Word>
+            <Word>FOR UPDATE</Word>
+            <Word>CLIENT SPECIFIED</Word>
+            <Word>USING CLIENT</Word>
+            <Word>HAVING</Word>
+            <Word>MODIFY</Word>
+            <Word>UPDATE</Word>
+            <Word>DELETE</Word>
+            <Word>INSERT</Word>
+            <Word>SET</Word>
+            <Word>COMMIT WORK</Word>
+            <Word>ROLLBACK WORK</Word>
+            <Word>WAIT</Word>
+        </Keywords>
+
+        <!-- ABAP Keywords: data operations -->
+        <Keywords color="Keywords">
+            <Word>MOVE</Word>
+            <Word>MOVE-CORRESPONDING</Word>
+            <Word>CORRESPONDING</Word>
+            <Word>CLEAR</Word>
+            <Word>FREE</Word>
+            <Word>REFRESH</Word>
+            <Word>APPEND</Word>
+            <Word>INSERT</Word>
+            <Word>READ TABLE</Word>
+            <Word>READ</Word>
+            <Word>SORT</Word>
+            <Word>COLLECT</Word>
+            <Word>DESCRIBE</Word>
+            <Word>CONCATENATE</Word>
+            <Word>SPLIT</Word>
+            <Word>CONDENSE</Word>
+            <Word>TRANSLATE</Word>
+            <Word>REPLACE</Word>
+            <Word>FIND</Word>
+            <Word>SHIFT</Word>
+            <Word>CONDENSE</Word>
+            <Word>CONVERT</Word>
+            <Word>PACK</Word>
+            <Word>UNPACK</Word>
+            <Word>ADD</Word>
+            <Word>SUBTRACT</Word>
+            <Word>MULTIPLY</Word>
+            <Word>DIVIDE</Word>
+            <Word>COMPUTE</Word>
+            <Word>ADD-CORRESPONDING</Word>
+            <Word>MULTIPLY-CORRESPONDING</Word>
+        </Keywords>
+
+        <!-- ABAP Keywords: output -->
+        <Keywords color="Keywords">
+            <Word>WRITE</Word>
+            <Word>SKIP</Word>
+            <Word>ULINE</Word>
+            <Word>FORMAT</Word>
+            <Word>NEW-LINE</Word>
+            <Word>NEW-PAGE</Word>
+            <Word>MESSAGE</Word>
+            <Word>RESERVE</Word>
+            <Word>HIDE</Word>
+        </Keywords>
+
+        <!-- Comparison operators (keyword-ish) -->
+        <Keywords color="ControlKeywords">
+            <Word>AND</Word>
+            <Word>OR</Word>
+            <Word>NOT</Word>
+            <Word>EQ</Word>
+            <Word>NE</Word>
+            <Word>LT</Word>
+            <Word>GT</Word>
+            <Word>LE</Word>
+            <Word>GE</Word>
+            <Word>CO</Word>
+            <Word>CN</Word>
+            <Word>CA</Word>
+            <Word>NA</Word>
+            <Word>CS</Word>
+            <Word>NS</Word>
+            <Word>CP</Word>
+            <Word>NP</Word>
+            <Word>BYTE-CO</Word>
+            <Word>BYTE-CN</Word>
+            <Word>BYTE-CA</Word>
+            <Word>BYTE-NA</Word>
+            <Word>BYTE-CS</Word>
+            <Word>BYTE-NS</Word>
+            <Word>O</Word>
+            <Word>Z</Word>
+            <Word>M</Word>
+        </Keywords>
+
+        <!-- ABAP built-in / constructor functions (teal) -->
+        <Keywords color="SqlKeywords">
+            <Word>VALUE</Word>
+            <Word>COND</Word>
+            <Word>SWITCH</Word>
+            <Word>NEW</Word>
+            <Word>REF</Word>
+            <Word>CONV</Word>
+            <Word>EXACT</Word>
+            <Word>CORRESPONDING</Word>
+            <Word>REDUCE</Word>
+            <Word>FILTER</Word>
+            <Word>ENUM</Word>
+            <Word>LINE_EXISTS</Word>
+            <Word>LINE_INDEX</Word>
+            <Word>CONDENSE</Word>
+            <Word>LINES</Word>
+            <Word>STRLEN</Word>
+            <Word>XSTRLEN</Word>
+            <Word>ABS</Word>
+            <Word>Ceil</Word>
+            <Word>Floor</Word>
+            <Word>ROUND</Word>
+            <Word>BOOLC</Word>
+            <Word>XSDBOOL</Word>
+        </Keywords>
+
+        <!-- System variables -->
+        <Keywords color="SystemVariables">
+            <Word>SY-SUBRC</Word>
+            <Word>SY-TABIX</Word>
+            <Word>SY-INDEX</Word>
+            <Word>SY-DATUM</Word>
+            <Word>SY-UZEIT</Word>
+            <Word>SY-UNAME</Word>
+            <Word>SY-MANDT</Word>
+            <Word>SY-MSGTY</Word>
+            <Word>SY-MSGNO</Word>
+            <Word>SY-MSGID</Word>
+            <Word>SY-MSGV1</Word>
+            <Word>SY-MSGV2</Word>
+            <Word>SY-MSGV3</Word>
+            <Word>SY-MSGV4</Word>
+            <Word>SY-DBCNT</Word>
+            <Word>SY-TFILL</Word>
+            <Word>SY-LANGU</Word>
+            <Word>SY-REPID</Word>
+            <Word>SY-TCODE</Word>
+            <Word>SY-PAGNO</Word>
+            <Word>SY-LINNO</Word>
+            <Word>SY-LINCT</Word>
+            <Word>SY-LINSZ</Word>
+            <Word>SY-LISEL</Word>
+            <Word>SY-CPROG</Word>
+            <Word>SY-STACO</Word>
+            <Word>SY-STARO</Word>
+            <Word>SY-VLINE</Word>
+            <Word>SY-ULINE</Word>
+            <Word>SY-BINPT</Word>
+            <Word>SY-BATCH</Word>
+            <Word>SYST</Word>
+        </Keywords>
+
+        <!-- ABAP constants -->
+        <Keywords color="Constants">
+            <Word>ABAP_TRUE</Word>
+            <Word>ABAP_FALSE</Word>
+            <Word>ABAP_UNDEFINED</Word>
+            <Word>ABAP_ON</Word>
+            <Word>ABAP_OFF</Word>
+            <Word>SPACE</Word>
+            <Word>CL_ABAP_CHAR_UTILITIES</Word>
+        </Keywords>
+
+        <!-- Object member access operators: -> => ->* =>* -->
+        <Rule color="Operators">
+            -&gt;\*?|=&gt;\*?
+        </Rule>
+
+        <!-- Number literals -->
+        <Rule color="NumberLiteral">
+            \b[0-9]+(\.[0-9]+)?\b
+        </Rule>
+
+        <!-- Punctuation -->
+        <Rule color="Punctuation">
+            [{}()\[\];,.:&amp;\-=\+\/\*]
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

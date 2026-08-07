@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="HTML-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="DocType" foreground="#808080" />
+    <Color name="HtmlTag" foreground="#569CD6" />
+    <Color name="HtmlDelimiter" foreground="#808080" />
+    <Color name="HtmlAttributeName" foreground="#92CDCF" />
+    <Color name="HtmlAttributeValue" foreground="#CE9178" />
+    <Color name="HtmlEntity" foreground="#B5CEA8" />
+
+    <RuleSet>
+        <!-- HTML Comments -->
+        <Span color="Comment" multiline="true" begin="&lt;!--" end="--&gt;" />
+
+        <!-- DOCTYPE declarations -->
+        <Span color="DocType" multiline="true" begin="&lt;!DOCTYPE" end="&gt;" />
+
+        <!-- Tags with nested attribute highlighting.
+             begin 捕获 < 或 </ 加标签名；end 捕获 > 或 />。
+             标签名与 <、>、/ 共用 HtmlTag 色（VSCode 风格）。 -->
+        <Span color="HtmlTag" multiline="true" begin="&lt;/?[\w:.-]+" end="/?&gt;">
+            <RuleSet>
+                <!-- = 分隔符 -->
+                <Rule color="HtmlDelimiter">=</Rule>
+                <!-- 属性名 -->
+                <Rule color="HtmlAttributeName">[\w:.-]+(?=\s*=)</Rule>
+                <!-- 属性值 -->
+                <Span color="HtmlAttributeValue" begin="&quot;" end="&quot;" />
+                <Span color="HtmlAttributeValue" begin="'" end="'" />
+            </RuleSet>
+        </Span>
+
+        <!-- Entities -->
+        <Rule color="HtmlEntity">
+            &amp;[a-zA-Z]+;
+        </Rule>
+        <Rule color="HtmlEntity">
+            &amp;#[0-9]+;
+        </Rule>
+        <Rule color="HtmlEntity">
+            &amp;#x[0-9a-fA-F]+;
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

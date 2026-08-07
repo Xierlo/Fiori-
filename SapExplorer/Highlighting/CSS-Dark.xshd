@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="CSS-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="String" foreground="#CE9178" />
+    <Color name="Selector" foreground="#D7BA7D" />
+    <Color name="PropertyName" foreground="#9CDCFE" />
+    <Color name="PropertyValue" foreground="#CE9178" />
+    <Color name="NumberLiteral" foreground="#B5CEA8" />
+    <Color name="Unit" foreground="#B5CEA8" />
+    <Color name="ColorValue" foreground="#CE9178" />
+    <Color name="PseudoClass" foreground="#C586C0" />
+    <Color name="PseudoElement" foreground="#C586C0" />
+    <Color name="AtRule" foreground="#C586C0" />
+    <Color name="Important" foreground="#569CD6" fontWeight="bold" />
+    <Color name="Function" foreground="#DCDCAA" />
+    <Color name="Punctuation" foreground="#D4D4D4" />
+    <Color name="Braces" foreground="#D4D4D4" />
+
+    <RuleSet>
+        <!-- Comments -->
+        <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+
+        <!-- At-rules (@media, @import, @keyframes, etc.) -->
+        <Rule color="AtRule">
+            @[\w-]+
+        </Rule>
+
+        <!-- Hex colors -->
+        <Rule color="ColorValue">
+            \#[0-9a-fA-F]{3,8}\b
+        </Rule>
+
+        <!-- Important -->
+        <Rule color="Important">
+            !important
+        </Rule>
+
+        <!-- Pseudo classes and elements -->
+        <Rule color="PseudoClass">
+            :[\w-]+
+        </Rule>
+        <Rule color="PseudoElement">
+            ::[\w-]+
+        </Rule>
+
+        <!-- Numbers with units -->
+        <Rule color="NumberLiteral">
+            \b\d+\.?\d*(px|em|rem|ex|ch|vw|vh|vmin|vmax|%|pt|pc|in|cm|mm|deg|rad|turn|s|ms|Hz|kHz|dpi|dpcm|dppx|fr|gr)?\b
+        </Rule>
+
+        <!-- CSS functions: url(), rgb(), rgba(), var(), calc(), etc. -->
+        <Rule color="Function">
+            [\w-]+(?=\()
+        </Rule>
+
+        <!-- Strings -->
+        <Span color="String" begin="&quot;" end="&quot;" />
+        <Span color="String" begin="'" end="'" />
+
+        <!-- Punctuation -->
+        <Rule color="Punctuation">
+            [;:,]
+        </Rule>
+        <Rule color="Braces">
+            [{}()]
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

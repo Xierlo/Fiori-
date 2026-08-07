@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="XML-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="CData" foreground="#808080" />
+    <Color name="DocType" foreground="#808080" />
+    <Color name="XmlDeclaration" foreground="#808080" />
+    <Color name="XmlTag" foreground="#569CD6" />
+    <Color name="XmlAttribute" foreground="#92CDCF" />
+    <Color name="XmlAttributeValue" foreground="#CE9178" />
+    <Color name="XmlEntity" foreground="#B5CEA8" />
+
+    <RuleSet>
+        <!-- XML Comments -->
+        <Span color="Comment" multiline="true" begin="&lt;!--" end="--&gt;" />
+
+        <!-- CDATA sections -->
+        <Span color="CData" multiline="true" begin="&lt;!\[CDATA\[" end="\]\]&gt;" />
+
+        <!-- DOCTYPE declarations -->
+        <Span color="DocType" multiline="true" begin="&lt;!DOCTYPE" end="&gt;" />
+
+        <!-- XML Processing Instructions -->
+        <Span color="XmlDeclaration" multiline="true" begin="&lt;\?" end="\?&gt;" />
+
+        <!-- Tags with nested attribute highlighting -->
+        <Span color="XmlTag" multiline="true" begin="&lt;/?[\w:.-]+" end="/?&gt;">
+            <RuleSet>
+                <Rule color="XmlAttribute">[\w:.-]+(?=\s*=)</Rule>
+                <Span color="XmlAttributeValue" begin="&quot;" end="&quot;" />
+                <Span color="XmlAttributeValue" begin="'" end="'" />
+            </RuleSet>
+        </Span>
+
+        <!-- Entities -->
+        <Rule color="XmlEntity">
+            &amp;[a-zA-Z]+;
+        </Rule>
+        <Rule color="XmlEntity">
+            &amp;#[0-9]+;
+        </Rule>
+        <Rule color="XmlEntity">
+            &amp;#x[0-9a-fA-F]+;
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

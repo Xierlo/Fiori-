@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="JSON-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="String" foreground="#CE9178" />
+    <Color name="StringDelimiter" foreground="#CE9178" />
+    <Color name="Key" foreground="#9CDCFE" />
+    <Color name="NumberLiteral" foreground="#B5CEA8" />
+    <Color name="BooleanNull" foreground="#569CD6" />
+    <Color name="Punctuation" foreground="#D4D4D4" />
+
+    <RuleSet>
+        <!-- Comments (JSON5 / JSONC support) -->
+        <Span color="Comment" begin="//" />
+        <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+
+        <!-- Property keys: "key" or 'key' followed by colon -->
+        <Rule color="Key">
+            "(?:[^"\\]|\\.)*"(?=\s*:)
+        </Rule>
+        <Rule color="Key">
+            '(?:[^'\\]|\\.)*'(?=\s*:)
+        </Rule>
+
+        <!-- String values -->
+        <Span color="String" begin="&quot;" end="&quot;" />
+        <Span color="String" begin="'" end="'" />
+
+        <!-- Boolean and null -->
+        <Keywords color="BooleanNull">
+            <Word>true</Word>
+            <Word>false</Word>
+            <Word>null</Word>
+            <Word>undefined</Word>
+            <Word>NaN</Word>
+            <Word>Infinity</Word>
+        </Keywords>
+
+        <!-- Number literals -->
+        <Rule color="NumberLiteral">
+            \b-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?\b
+        </Rule>
+
+        <!-- Punctuation -->
+        <Rule color="Punctuation">
+            [{}\[\]:,]
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

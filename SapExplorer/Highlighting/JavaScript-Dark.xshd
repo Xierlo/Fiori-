@@ -1,0 +1,199 @@
+<?xml version="1.0"?>
+<SyntaxDefinition name="JavaScript-Dark" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Comment" foreground="#6A9955" />
+    <Color name="String" foreground="#CE9178" />
+    <Color name="StringDelimiter" foreground="#CE9178" />
+    <Color name="Character" foreground="#CE9178" />
+    <Color name="Keywords" foreground="#569CD6" fontWeight="bold" />
+    <Color name="ControlKeywords" foreground="#C586C0" />
+    <Color name="NumberLiteral" foreground="#B5CEA8" />
+    <Color name="BooleanNull" foreground="#569CD6" />
+    <Color name="Regex" foreground="#D16969" />
+    <Color name="Punctuation" foreground="#D4D4D4" />
+    <Color name="MethodCall" foreground="#DCDCAA" />
+    <Color name="GlobalFunctions" foreground="#DCDCAA" />
+    <Color name="ObjectLiteral" foreground="#4EC9B0" />
+    <Color name="BuiltinTypes" foreground="#4EC9B0" />
+    <Color name="Property" foreground="#9CDCFE" />
+    <Color name="Decorators" foreground="#DAB977" />
+
+    <RuleSet>
+        <!-- Comments -->
+        <Span color="Comment" begin="//" />
+        <Span color="Comment" multiline="true" begin="/\*" end="\*/" />
+
+        <!-- Strings -->
+        <Span color="String" begin="&quot;" end="&quot;" />
+        <Span color="String" begin="'" end="'" />
+        <Span color="String" begin="`" end="`" />
+
+        <!-- Regex literals (simplified to avoid false positives) -->
+        <Span color="Regex" begin="/(?!/|\*)" end="/[gimsuy]*" />
+
+        <!-- Decorators -->
+        <Rule color="Decorators">
+            @\w+
+        </Rule>
+
+        <!-- Keywords: declarations -->
+        <Keywords color="Keywords">
+            <Word>var</Word>
+            <Word>let</Word>
+            <Word>const</Word>
+            <Word>function</Word>
+            <Word>class</Word>
+            <Word>extends</Word>
+            <Word>implements</Word>
+            <Word>interface</Word>
+            <Word>new</Word>
+            <Word>this</Word>
+            <Word>super</Word>
+            <Word>typeof</Word>
+            <Word>instanceof</Word>
+            <Word>void</Word>
+            <Word>delete</Word>
+            <Word>in</Word>
+            <Word>of</Word>
+            <Word>async</Word>
+            <Word>await</Word>
+            <Word>yield</Word>
+            <Word>export</Word>
+            <Word>import</Word>
+            <Word>from</Word>
+            <Word>default</Word>
+            <Word>static</Word>
+            <Word>get</Word>
+            <Word>set</Word>
+            <Word>enum</Word>
+            <Word>type</Word>
+            <Word>as</Word>
+            <Word>public</Word>
+            <Word>private</Word>
+            <Word>protected</Word>
+            <Word>readonly</Word>
+            <Word>abstract</Word>
+            <Word>declare</Word>
+            <Word>namespace</Word>
+            <Word>module</Word>
+        </Keywords>
+
+        <!-- Control flow keywords (purple) -->
+        <Keywords color="ControlKeywords">
+            <Word>if</Word>
+            <Word>else</Word>
+            <Word>switch</Word>
+            <Word>case</Word>
+            <Word>break</Word>
+            <Word>continue</Word>
+            <Word>for</Word>
+            <Word>while</Word>
+            <Word>do</Word>
+            <Word>return</Word>
+            <Word>throw</Word>
+            <Word>try</Word>
+            <Word>catch</Word>
+            <Word>finally</Word>
+            <Word>with</Word>
+            <Word>debugger</Word>
+        </Keywords>
+
+        <!-- Boolean and null literals -->
+        <Keywords color="BooleanNull">
+            <Word>true</Word>
+            <Word>false</Word>
+            <Word>null</Word>
+            <Word>undefined</Word>
+            <Word>NaN</Word>
+            <Word>Infinity</Word>
+        </Keywords>
+
+        <!-- Built-in types (teal) -->
+        <Keywords color="BuiltinTypes">
+            <Word>Array</Word>
+            <Word>Object</Word>
+            <Word>String</Word>
+            <Word>Number</Word>
+            <Word>Boolean</Word>
+            <Word>Function</Word>
+            <Word>Symbol</Word>
+            <Word>BigInt</Word>
+            <Word>Map</Word>
+            <Word>Set</Word>
+            <Word>WeakMap</Word>
+            <Word>WeakSet</Word>
+            <Word>Promise</Word>
+            <Word>Date</Word>
+            <Word>RegExp</Word>
+            <Word>Error</Word>
+            <Word>TypeError</Word>
+            <Word>RangeError</Word>
+            <Word>SyntaxError</Word>
+            <Word>ReferenceError</Word>
+            <Word>JSON</Word>
+            <Word>Math</Word>
+            <Word>console</Word>
+            <Word>window</Word>
+            <Word>document</Word>
+            <Word>globalThis</Word>
+            <Word>Reflect</Word>
+            <Word>Proxy</Word>
+            <Word>Generator</Word>
+            <Word>Iterator</Word>
+        </Keywords>
+
+        <!-- Global functions (yellow) -->
+        <Keywords color="GlobalFunctions">
+            <Word>parseInt</Word>
+            <Word>parseFloat</Word>
+            <Word>isNaN</Word>
+            <Word>isFinite</Word>
+            <Word>encodeURIComponent</Word>
+            <Word>decodeURIComponent</Word>
+            <Word>encodeURI</Word>
+            <Word>decodeURI</Word>
+            <Word>eval</Word>
+            <Word>require</Word>
+            <Word>module</Word>
+            <Word>exports</Word>
+            <Word>process</Word>
+            <Word>setTimeout</Word>
+            <Word>setInterval</Word>
+            <Word>clearTimeout</Word>
+            <Word>clearInterval</Word>
+            <Word>requestAnimationFrame</Word>
+            <Word>cancelAnimationFrame</Word>
+            <Word>alert</Word>
+            <Word>prompt</Word>
+            <Word>confirm</Word>
+        </Keywords>
+
+        <!-- SAP UI5 specific keywords -->
+        <Keywords color="BuiltinTypes">
+            <Word>sap</Word>
+            <Word>jQuery</Word>
+            <Word>UIComponent</Word>
+            <Word>Controller</Word>
+            <Word>Fragment</Word>
+            <Word>Model</Word>
+            <Word>ODataModel</Word>
+            <Word>JSONModel</Word>
+            <Word>ResourceModel</Word>
+            <Word>View</Word>
+            <Word>Control</Word>
+            <Word>MessageToast</Word>
+            <Word>MessageBox</Word>
+            <Word>Filter</Word>
+            <Word>Sorter</Word>
+        </Keywords>
+
+        <!-- Number literals -->
+        <Rule color="NumberLiteral">
+            \b0[xX][0-9a-fA-F]+\b|\b0[bB][01]+\b|\b0[oO][0-7]+\b|\b[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?\b
+        </Rule>
+
+        <!-- Punctuation -->
+        <Rule color="Punctuation">
+            [{}()\[\];,.:?]
+        </Rule>
+    </RuleSet>
+</SyntaxDefinition>

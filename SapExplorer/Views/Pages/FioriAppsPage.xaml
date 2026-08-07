@@ -1,0 +1,224 @@
+<UserControl x:Class="SapExplorer.Views.Pages.FioriAppsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:SapExplorer.ViewModels"
+      xmlns:controls="clr-namespace:SapExplorer.Controls">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- ListViewItem with selection indicator（3px 蓝色竖条） -->
+        <Style x:Key="FioriListViewItemStyle" TargetType="ListViewItem"
+               BasedOn="{StaticResource AnimatedListViewItemStyle}">
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="SelectionIndicator"
+                                        Grid.Column="0"
+                                        Width="3"
+                                        VerticalAlignment="Stretch"
+                                        Background="{DynamicResource PrimaryColor}"
+                                        CornerRadius="2"
+                                        Margin="0,4,8,4"
+                                        Visibility="Collapsed" />
+                                <ContentPresenter Grid.Column="1" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="SelectionIndicator" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 搜索栏 -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox Grid.Column="0"
+                        x:Name="SearchBox"
+                        PlaceholderText="搜索应用名称或描述..."
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        TextChanged="SearchBox_TextChanged"
+                        Icon="{ui:SymbolIcon Search24}"
+                        Style="{StaticResource SearchTextBoxStyle}"
+                        Margin="0,0,12,0" />
+            <ui:Button Grid.Column="1"
+                       Style="{StaticResource WarmPrimaryButtonStyle}"
+                       Content="加载应用列表"
+                       Command="{Binding LoadAppsCommand}"
+                       Icon="{ui:SymbolIcon ArrowSync24}" />
+        </Grid>
+
+        <!-- 主内容区 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：应用列表 -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource CardStyle}"
+                    Margin="0,0,8,0"
+                    Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               FontSize="{StaticResource CaptionFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="6,2,0,8">
+                        <Run Text="应用列表 (" /><Run Text="{Binding FilteredApps.Count, Mode=OneWay}" /><Run Text=")" />
+                    </TextBlock>
+                    <ListView Grid.Row="1"
+                              ItemsSource="{Binding FilteredApps}"
+                              SelectedItem="{Binding SelectedApp}"
+                              SelectionMode="Single"
+                              ItemContainerStyle="{StaticResource FioriListViewItemStyle}"
+                              BorderThickness="0"
+                              Background="Transparent"
+                              MouseDoubleClick="ListView_MouseDoubleClick"
+                              VirtualizingStackPanel.IsVirtualizing="True"
+                              VirtualizingStackPanel.VirtualizationMode="Recycling">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               FontSize="{StaticResource BodyFontSize}"
+                                               Foreground="{DynamicResource PrimaryTextColor}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="{StaticResource CaptionFontSize}"
+                                               Foreground="{DynamicResource SecondaryTextColor}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- 分割器 -->
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center"
+                          Background="Transparent" />
+
+            <!-- 右侧面板 -->
+            <Border Grid.Column="2"
+                    Style="{StaticResource CardStyle}"
+                    Margin="8,0,0,0"
+                    Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="280" MinHeight="140" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 文件结构 -->
+                    <Grid Grid.Row="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="文件结构"
+                                   Style="{StaticResource SubheadingTextBlockStyle}"
+                                   Margin="2,0,0,8" />
+                        <TreeView Grid.Row="1"
+                                  ItemsSource="{Binding FileTree}"
+                                  x:Name="FileTreeView"
+                                  Background="Transparent"
+                                  BorderThickness="0">
+                            <TreeView.Resources>
+                                <HierarchicalDataTemplate DataType="{x:Type local:AppFile}"
+                                                         ItemsSource="{Binding Children}"
+                                                         xmlns:local="clr-namespace:SapExplorer.Models">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Icon}" Margin="0,0,6,0" FontSize="13" />
+                                        <TextBlock Text="{Binding Name}" FontSize="{StaticResource BodyFontSize}"
+                                                   Foreground="{DynamicResource PrimaryTextColor}" />
+                                    </StackPanel>
+                                </HierarchicalDataTemplate>
+                            </TreeView.Resources>
+                            <TreeView.ItemContainerStyle>
+                                <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                    <Setter Property="Padding" Value="6,3" />
+                                    <EventSetter Event="Selected" Handler="TreeViewItem_Selected" />
+                                    <EventSetter Event="Expanded" Handler="TreeViewItem_Expanded" />
+                                </Style>
+                            </TreeView.ItemContainerStyle>
+                        </TreeView>
+                    </Grid>
+
+                    <!-- 水平分割器 -->
+                    <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch"
+                                  Background="Transparent" />
+
+                    <!-- 代码预览 -->
+                    <Grid Grid.Row="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="源代码预览"
+                                   Style="{StaticResource SubheadingTextBlockStyle}"
+                                   Margin="2,6,0,8" />
+                        <Border Grid.Row="1"
+                                Style="{StaticResource NestedCardStyle}"
+                                Padding="0">
+                            <controls:CodeViewer Text="{Binding FileContent}"
+                                                 FileName="{Binding SelectedFile.Name}" />
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 状态信息 -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
+                   FontSize="{StaticResource CaptionFontSize}"
+                   Foreground="{DynamicResource SecondaryTextColor}"
+                   Margin="2,12,0,0" />
+
+        <!-- 加载指示器 -->
+        <ui:ProgressRing Grid.Row="1"
+                         IsIndeterminate="True"
+                         Width="44" Height="44"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

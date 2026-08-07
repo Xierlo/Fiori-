@@ -1,0 +1,478 @@
+<ui:FluentWindow x:Class="SapExplorer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="SAP Explorer"
+        Icon="/icon/sap.ico"
+        Width="1440" Height="900"
+        MinWidth="1024" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica">
+
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- 导航项样式（活动栏：选中 3px 蓝色竖条 + 背景高亮 + 图标主色） -->
+        <Style x:Key="NavRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="MainNav" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Height="44">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- 左侧选中竖条（滑动指示条） -->
+                            <Border x:Name="AccentBar"
+                                    Grid.Column="0"
+                                    Width="3"
+                                    Background="{DynamicResource PrimaryColor}"
+                                    CornerRadius="0,2,2,0"
+                                    Visibility="Collapsed"
+                                    VerticalAlignment="Stretch"
+                                    Margin="0,8" />
+                            <!-- 悬停背景 -->
+                            <Border x:Name="HoverBg"
+                                    Grid.Column="1"
+                                    Background="{DynamicResource SidebarHoverBackgroundColor}"
+                                    Opacity="0" />
+                            <!-- 选中背景 -->
+                            <Border x:Name="SelectedBg"
+                                    Grid.Column="1"
+                                    Background="{DynamicResource NavSelectedBackgroundColor}"
+                                    Opacity="0" />
+                            <!-- 内容 -->
+                            <Border Grid.Column="1"
+                                    Padding="16,0,8,0">
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.25">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.25">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseInOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="AccentBar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="SelectedBg" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{DynamicResource HeadingTextColor}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 活动栏图标按钮样式（登出、主题切换共用） -->
+        <Style x:Key="ActivityBarIconButtonStyle" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBg"
+                                Background="Transparent"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBg" Property="Background"
+                                        Value="{DynamicResource SidebarHoverBackgroundColor}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 连接按钮样式 -->
+        <Style x:Key="ConnectButtonStyle" TargetType="ui:Button" BasedOn="{StaticResource WarmPrimaryButtonStyle}" />
+
+        <!-- 内容区域样式 -->
+        <Style x:Key="PageContentStyle" TargetType="ContentControl">
+            <Setter Property="Opacity" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Null}">
+                    <Setter Property="Opacity" Value="0" />
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                 From="0" To="1" Duration="0:0:0.3">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 导航图标样式：常态灰，选中主色 -->
+        <Style x:Key="NavIconStyle" TargetType="ui:SymbolIcon">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                             Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <!-- Global background layers (cover entire window, bottom-most) -->
+        <Border x:Name="BackgroundColorLayer"
+                Background="{DynamicResource MainBackgroundColor}" />
+        <Border x:Name="BackgroundImageLayer" />
+        <Border Background="{DynamicResource GridTextureBrush}" />
+
+    <DockPanel>
+        <!-- Title Bar -->
+        <ui:TitleBar DockPanel.Dock="Top" Title="SAP Explorer" ShowMaximize="True" ShowMinimize="True" />
+
+        <!-- Status Bar（品牌渐变 #0070F2 -> #00A1E4） -->
+        <Border DockPanel.Dock="Bottom"
+                Background="Transparent"
+                Padding="16,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Margin="0,0,8,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#FFFFFFCC" />
+                                <Setter Property="Opacity" Value="1" />
+                                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                        <Setter Property="Fill" Value="#B6F7D2" />
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="PulseStoryboard">
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                      From="1" To="0.4" Duration="0:0:1"
+                                                                      AutoReverse="True" RepeatBehavior="Forever" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <StopStoryboard BeginStoryboardName="PulseStoryboard" />
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding CurrentSystemName}"
+                               VerticalAlignment="Center"
+                               FontSize="{StaticResource CaptionFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="White" />
+                </StackPanel>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding StatusText}"
+                           FontSize="{StaticResource CaptionFontSize}"
+                           Foreground="#FFFFFFE0"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Main Area: Activity Bar + Sidebar + Content -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="56" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Activity Bar（最深底色 #010409） -->
+            <Border Grid.Column="0"
+                    Background="Transparent">
+                <DockPanel>
+                    <!-- 顶部：Logo（品牌渐变） -->
+                    <Border DockPanel.Dock="Top"
+                            Width="36" Height="36"
+                            CornerRadius="10"
+                            Margin="10,12,10,12"
+                            HorizontalAlignment="Center"
+                            Background="{DynamicResource BrandGradientBrush}"
+                            Effect="{StaticResource ShadowElevation1}">
+                        <TextBlock Text="S"
+                                   Foreground="White"
+                                   FontWeight="Bold"
+                                   FontSize="17"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <!-- 导航图标 -->
+                    <StackPanel DockPanel.Dock="Top">
+                        <RadioButton x:Name="BtnFioriApps"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     Click="NavFioriApps_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="AppFolder24" FontSize="20" Margin="0,0,12,0"
+                                               Style="{StaticResource NavIconStyle}" VerticalAlignment="Center" />
+                                <TextBlock Text="Fiori"
+                                           VerticalAlignment="Center"
+                                           FontSize="{StaticResource BodyFontSize}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="BtnODataServices"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     Click="NavODataServices_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="DataBarVertical24" FontSize="20" Margin="0,0,12,0"
+                                               Style="{StaticResource NavIconStyle}" VerticalAlignment="Center" />
+                                <TextBlock Text="OData"
+                                           VerticalAlignment="Center"
+                                           FontSize="{StaticResource BodyFontSize}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- 底部：主题切换 + 登出按钮 -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,10">
+                        <Border Height="1" Background="{DynamicResource DividerColor}" Margin="10,6" />
+                        
+                        <!-- 系统配置按钮 -->
+                        <Button HorizontalAlignment="Center"
+                                Width="36" Height="36"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="系统配置"
+                                Command="{Binding OpenSystemConfigCommand}"
+                                Style="{StaticResource ActivityBarIconButtonStyle}">
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="18" Foreground="{DynamicResource SecondaryTextColor}" />
+                        </Button>
+
+                        <!-- 外观设置按钮 -->
+                        <Button HorizontalAlignment="Center"
+                                Width="36" Height="36"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="外观设置"
+                                Command="{Binding OpenAppearanceSettingsCommand}"
+                                Style="{StaticResource ActivityBarIconButtonStyle}">
+                            <ui:SymbolIcon Symbol="PaintBrush24" FontSize="18" Foreground="{DynamicResource SecondaryTextColor}" />
+                        </Button>
+                        
+                        <!-- 主题切换按钮 -->
+                        <Button HorizontalAlignment="Center"
+                                Width="36" Height="36"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="切换主题"
+                                Command="{Binding CycleThemeCommand}"
+                                Style="{StaticResource ActivityBarIconButtonStyle}">
+                            <ui:SymbolIcon FontSize="18" Foreground="{DynamicResource SecondaryTextColor}">
+                                <ui:SymbolIcon.Style>
+                                    <Style TargetType="ui:SymbolIcon">
+                                        <Setter Property="Symbol" Value="WeatherMoon24" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CurrentThemeName}" Value="Light">
+                                                <Setter Property="Symbol" Value="WeatherSunny24" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CurrentThemeName}" Value="GreenLight">
+                                                <Setter Property="Symbol" Value="LeafOne24" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:SymbolIcon.Style>
+                            </ui:SymbolIcon>
+                        </Button>
+
+                        <!-- 登出按钮 -->
+                        <Button HorizontalAlignment="Center"
+                                Width="36" Height="36"
+                                Margin="0,4,0,0"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="登出"
+                                Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding LogoutCommand}"
+                                Style="{StaticResource ActivityBarIconButtonStyle}">
+                            <ui:SymbolIcon Symbol="SignOut24" FontSize="18" Foreground="{DynamicResource SecondaryTextColor}" />
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Sidebar（系统选择面板） -->
+            <Border Grid.Column="1"
+                    Background="Transparent"
+                    BorderBrush="{DynamicResource DividerColor}"
+                    BorderThickness="0,0,1,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="248" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                <Setter Property="Width" Value="56" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <!-- 侧边栏标题 + 折叠按钮 -->
+                    <Grid DockPanel.Dock="Top" Margin="16,14,8,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="SAP EXPLORER"
+                                   FontSize="{StaticResource CaptionFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Grid.Column="1"
+                                Command="{Binding ToggleSidebarCommand}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="6"
+                                Cursor="Hand"
+                                ToolTip="折叠/展开侧边栏"
+                                FocusVisualStyle="{StaticResource FocusVisualStyle}"
+                                Style="{StaticResource ActivityBarIconButtonStyle}">
+                            <ui:SymbolIcon Symbol="PanelLeft24" FontSize="16" Foreground="{DynamicResource SecondaryTextColor}" />
+                        </Button>
+                    </Grid>
+
+                    <!-- 可折叠内容区 -->
+                    <StackPanel DockPanel.Dock="Top">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <Border Height="1" Background="{DynamicResource DividerColor}" />
+
+                        <!-- 环境选择 -->
+                        <StackPanel Margin="16,16,16,8">
+                            <TextBlock Text="SAP 环境"
+                                       FontSize="{StaticResource CaptionFontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SecondaryTextColor}"
+                                       Margin="0,0,0,8" />
+                            <ComboBox x:Name="SystemComboBox"
+                                      DisplayMemberPath="Name"
+                                      ItemsSource="{Binding Systems}"
+                                      SelectedItem="{Binding SelectedSystem}"
+                                      HorizontalAlignment="Stretch"
+                                      Padding="10,8" />
+                            <ui:Button Content="连接"
+                                       Style="{StaticResource ConnectButtonStyle}"
+                                       HorizontalAlignment="Stretch"
+                                       Margin="0,12,0,0"
+                                       Icon="{ui:SymbolIcon PlugConnected24}"
+                                       Command="{Binding ConnectCommand}" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource DividerColor}" Margin="16,8" />
+                    </StackPanel>
+
+                    <!-- 填充空间 -->
+                    <Border />
+
+                    <!-- 底部版本信息 -->
+                    <TextBlock DockPanel.Dock="Bottom"
+                               Text="SAP Explorer v1.0"
+                               FontSize="{StaticResource CaptionFontSize}"
+                               Foreground="{DynamicResource TertiaryTextColor}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+
+            <!-- Right Content Area（深邃底色 + 极细网格纹理） -->
+            <Grid Grid.Column="2" x:Name="MainContentGrid">
+                <ContentControl Grid.Column="2"
+                                Content="{Binding CurrentPage}"
+                                Style="{StaticResource PageContentStyle}"
+                                Background="Transparent" />
+            </Grid>
+        </Grid>
+    </DockPanel>
+    </Grid>
+</ui:FluentWindow>

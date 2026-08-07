@@ -1,0 +1,387 @@
+<UserControl x:Class="SapExplorer.Views.Pages.ODataServicesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:SapExplorer.ViewModels"
+      xmlns:models="clr-namespace:SapExplorer.Models"
+      xmlns:controls="clr-namespace:SapExplorer.Controls">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- 版本标签背景 -->
+        <SolidColorBrush x:Key="VersionTagBackground" Color="#0070F2" Opacity="0.25" />
+
+        <!-- 搜索框样式 -->
+        <Style x:Key="SearchUiTextBoxStyle" TargetType="ui:TextBox"
+               BasedOn="{StaticResource {x:Type ui:TextBox}}">
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextColor}" />
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextColor}" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualStyle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderColor}" />
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <ColorAnimation Storyboard.TargetProperty="(Control.BorderBrush).(SolidColorBrush.Color)"
+                                                To="#0070F2" Duration="0:0:0.25">
+                                    <ColorAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseInOut" />
+                                    </ColorAnimation.EasingFunction>
+                                </ColorAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <ColorAnimation Storyboard.TargetProperty="(Control.BorderBrush).(SolidColorBrush.Color)"
+                                                To="#0FFFFFFF" Duration="0:0:0.25">
+                                    <ColorAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseInOut" />
+                                    </ColorAnimation.EasingFunction>
+                                </ColorAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 服务列表项样式（3px 蓝色竖条） -->
+        <Style x:Key="ServiceListItemStyle" TargetType="ListViewItem"
+               BasedOn="{StaticResource AnimatedListViewItemStyle}">
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="SelectionIndicator"
+                                        Grid.Column="0"
+                                        Width="3"
+                                        Background="{DynamicResource PrimaryColor}"
+                                        CornerRadius="2"
+                                        Margin="0,4,8,4"
+                                        VerticalAlignment="Stretch"
+                                        Visibility="Collapsed" />
+                                <ContentPresenter Grid.Column="1" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="SelectionIndicator" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TabItem 样式 -->
+        <Style x:Key="CustomTabItemStyle" TargetType="TabItem"
+               BasedOn="{StaticResource {x:Type TabItem}}">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}" />
+            <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+            <Setter Property="Padding" Value="14,7" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- GridSplitter 样式 -->
+        <Style x:Key="CustomGridSplitterStyle" TargetType="GridSplitter">
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryColor}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- GridView 表头样式 -->
+        <Style x:Key="CustomGridViewColumnHeaderStyle" TargetType="GridViewColumnHeader"
+               BasedOn="{StaticResource {x:Type GridViewColumnHeader}}">
+            <Setter Property="Background" Value="{DynamicResource ElevatedSurfaceColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="{StaticResource CaptionFontSize}" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerColor}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 搜索区域 -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox Grid.Column="0"
+                        Style="{StaticResource SearchUiTextBoxStyle}"
+                        PlaceholderText="搜索服务名称、技术名或描述..."
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        Icon="{ui:SymbolIcon Search24}"
+                        Margin="0,0,12,0" />
+            <ui:Button Grid.Column="1"
+                       Style="{StaticResource WarmPrimaryButtonStyle}"
+                       Content="加载服务列表"
+                       Command="{Binding LoadServicesCommand}"
+                       Icon="{ui:SymbolIcon ArrowSync24}" />
+        </Grid>
+
+        <!-- 主内容区 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" MinWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：服务列表 -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource CardStyle}"
+                    Margin="0,0,8,0"
+                    Padding="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               FontSize="{StaticResource CaptionFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource SecondaryTextColor}"
+                               Margin="6,2,0,8">
+                        <Run Text="OData 服务 (" /><Run Text="{Binding FilteredServices.Count, Mode=OneWay}" /><Run Text=")" />
+                    </TextBlock>
+                    <ListView Grid.Row="1"
+                              ItemsSource="{Binding FilteredServices}"
+                              SelectedItem="{Binding SelectedService}"
+                              SelectionMode="Single"
+                              ItemContainerStyle="{StaticResource ServiceListItemStyle}"
+                              BorderThickness="0"
+                              Background="Transparent">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,2">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="{StaticResource BodyFontSize}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource PrimaryTextColor}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding TechnicalServiceName}"
+                                                   FontSize="{StaticResource CaptionFontSize}"
+                                                   Foreground="{DynamicResource SecondaryTextColor}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Border Background="{DynamicResource VersionTagBackground}"
+                                                CornerRadius="4"
+                                                Padding="6,1"
+                                                Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Version}"
+                                                       FontSize="{StaticResource CaptionFontSize}"
+                                                       Foreground="{DynamicResource InfoColor}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="{StaticResource CaptionFontSize}"
+                                               Foreground="{DynamicResource TertiaryTextColor}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- 分割器 -->
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center"
+                          Style="{StaticResource CustomGridSplitterStyle}" />
+
+            <!-- 右侧：详情面板 -->
+            <Border Grid.Column="2"
+                    Style="{StaticResource CardStyle}"
+                    Margin="8,0,0,0"
+                    Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- TabControl -->
+                    <TabControl Grid.Row="0" ItemContainerStyle="{StaticResource CustomTabItemStyle}">
+
+                        <!-- Metadata XML -->
+                        <TabItem Header="Metadata XML">
+                            <Border CornerRadius="8"
+                                    Background="{DynamicResource ElevatedSurfaceColor}"
+                                    BorderBrush="{DynamicResource CardBorderColor}"
+                                    BorderThickness="1"
+                                    Margin="0,8,0,0"
+                                    Padding="0"
+                                    ClipToBounds="True">
+                                <controls:CodeViewer Text="{Binding MetadataXml}" FileName="metadata.xml" />
+                            </Border>
+                        </TabItem>
+
+                        <!-- Entity Types -->
+                        <TabItem Header="Entity Types">
+                            <Grid Margin="0,8,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="200" />
+                                </Grid.RowDefinitions>
+
+                                <ListView Grid.Row="0"
+                                          ItemsSource="{Binding Entities}"
+                                          SelectedItem="{Binding SelectedEntity}"
+                                          ItemContainerStyle="{StaticResource AnimatedListViewItemStyle}"
+                                          BorderThickness="1"
+                                          BorderBrush="{DynamicResource CardBorderColor}"
+                                          Background="Transparent">
+                                    <ListView.View>
+                                        <GridView ColumnHeaderContainerStyle="{StaticResource CustomGridViewColumnHeaderStyle}">
+                                            <GridViewColumn Header="Entity Name" Width="200"
+                                                            DisplayMemberBinding="{Binding Name}" />
+                                            <GridViewColumn Header="Namespace" Width="250"
+                                                            DisplayMemberBinding="{Binding Namespace}" />
+                                            <GridViewColumn Header="Properties" Width="80">
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Properties.Count}"
+                                                                   Foreground="{DynamicResource PrimaryTextColor}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+
+                                <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch"
+                                              Style="{StaticResource CustomGridSplitterStyle}" />
+
+                                <Grid Grid.Row="2">
+                                    <TextBlock Text="属性列表"
+                                               Style="{StaticResource SubheadingTextBlockStyle}"
+                                               Margin="2,2,0,6"
+                                               VerticalAlignment="Top" />
+                                    <ListView Margin="0,30,0,0"
+                                              ItemsSource="{Binding SelectedEntity.Properties}"
+                                              ItemContainerStyle="{StaticResource AnimatedListViewItemStyle}"
+                                              BorderThickness="1"
+                                              BorderBrush="{DynamicResource CardBorderColor}"
+                                              Background="Transparent"
+                                              Visibility="{Binding SelectedEntity, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                        <ListView.View>
+                                            <GridView ColumnHeaderContainerStyle="{StaticResource CustomGridViewColumnHeaderStyle}">
+                                                <GridViewColumn Header="属性名" Width="160"
+                                                                DisplayMemberBinding="{Binding Name}" />
+                                                <GridViewColumn Header="类型" Width="200"
+                                                                DisplayMemberBinding="{Binding Type}" />
+                                                <GridViewColumn Header="Key" Width="50">
+                                                    <GridViewColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="*" Foreground="{DynamicResource WarningColor}"
+                                                                       Visibility="{Binding IsKey, Converter={StaticResource BoolToVis}}" />
+                                                        </DataTemplate>
+                                                    </GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                                <GridViewColumn Header="MaxLength" Width="80">
+                                                    <GridViewColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding MaxLength, TargetNullValue=-}"
+                                                                       Foreground="{DynamicResource PrimaryTextColor}" />
+                                                        </DataTemplate>
+                                                    </GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </Grid>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- DPC_EXT 源码 -->
+                        <TabItem Header="DPC_EXT 源码">
+                            <Grid Margin="0,8,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,2,0,8">
+                                    <TextBlock VerticalAlignment="Center" Margin="0,0,8,0"
+                                               FontSize="{StaticResource BodyFontSize}"
+                                               Foreground="{DynamicResource SecondaryTextColor}">
+                                        <Run Text="DPC_EXT Class: " />
+                                        <Run Text="{Binding SelectedService.DpcExtClassName, Mode=OneWay}"
+                                             FontWeight="SemiBold"
+                                             Foreground="{DynamicResource PrimaryTextColor}" />
+                                    </TextBlock>
+                                    <ui:Button Style="{StaticResource WarmPrimaryButtonStyle}"
+                                               Content="加载源码"
+                                               Command="{Binding LoadDpcExtSourceCommand}"
+                                               Padding="14,6"
+                                               FontSize="{StaticResource CaptionFontSize}" />
+                                </StackPanel>
+
+                                <Border Grid.Row="1"
+                                        CornerRadius="8"
+                                        Background="{DynamicResource ElevatedSurfaceColor}"
+                                        BorderBrush="{DynamicResource CardBorderColor}"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        ClipToBounds="True">
+                                    <controls:CodeViewer Text="{Binding ClassSource}" FileName="dpc_ext.clas.abap" />
+                                </Border>
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
+                   FontSize="{StaticResource CaptionFontSize}"
+                   Foreground="{DynamicResource SecondaryTextColor}"
+                   Margin="2,12,0,0" />
+
+        <!-- 加载遮罩 -->
+        <ui:ProgressRing Grid.Row="1"
+                         IsIndeterminate="True"
+                         Width="44" Height="44"
+                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

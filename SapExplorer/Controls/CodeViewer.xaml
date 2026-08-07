@@ -1,0 +1,20 @@
+<UserControl x:Class="SapExplorer.Controls.CodeViewer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit">
+    <Border Background="Transparent" ClipToBounds="True">
+        <avalonedit:TextEditor x:Name="Editor"
+                               FontFamily="{StaticResource CodeFontFamily}"
+                               FontSize="13"
+                               IsReadOnly="True"
+                               ShowLineNumbers="False"
+                               WordWrap="False"
+                               Background="Transparent"
+                               Foreground="{DynamicResource AppearanceEditorFontColor}"
+                               Opacity="{DynamicResource AppearanceCodeBlockOpacity}"
+                               LineNumbersForeground="{DynamicResource SecondaryTextColor}"
+                               HorizontalScrollBarVisibility="Auto"
+                               VerticalScrollBarVisibility="Auto"
+                               Padding="8" />
+    </Border>
+</UserControl>
